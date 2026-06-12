@@ -18,7 +18,7 @@ final class TriggerKeyTests: XCTestCase {
     }
 
     func testAllCasesHasExpectedCount() {
-        XCTAssertEqual(TriggerKey.allCases.count, 4)
+        XCTAssertEqual(TriggerKey.allCases.count, 5)
     }
 
     func testDisplayNamesAreNonEmpty() {
@@ -108,6 +108,80 @@ final class TriggerKeyTests: XCTestCase {
         monitor.handleFlagsChanged(flags: [])
 
         XCTAssertFalse(triggered)
+    }
+
+    // MARK: - Dual Command (both Command keys pressed simultaneously)
+
+    private var bothCmdFlags: CGEventFlags {
+        CGEventFlags(rawValue: TriggerKey.deviceLCmdMask | TriggerKey.deviceRCmdMask | CGEventFlags.maskCommand.rawValue)
+    }
+
+    private var oneCmdFlags: CGEventFlags {
+        CGEventFlags(rawValue: TriggerKey.deviceLCmdMask | CGEventFlags.maskCommand.rawValue)
+    }
+
+    func testDualCommand_BothTriggers() {
+        monitor.triggerKey = .dualCommand
+        var triggered = false
+        monitor.onSwitchTriggered = { _, _ in triggered = true }
+
+        monitor.handleFlagsChanged(flags: bothCmdFlags)
+        monitor.handleFlagsChanged(flags: [])
+
+        XCTAssertTrue(triggered)
+    }
+
+    func testDualCommand_ReleasingOneTriggers() {
+        monitor.triggerKey = .dualCommand
+        var triggered = false
+        monitor.onSwitchTriggered = { _, _ in triggered = true }
+
+        monitor.handleFlagsChanged(flags: bothCmdFlags) // both down
+        monitor.handleFlagsChanged(flags: oneCmdFlags)  // release one → fires
+
+        XCTAssertTrue(triggered)
+    }
+
+    func testDualCommand_SingleCommandDoesNotTrigger() {
+        monitor.triggerKey = .dualCommand
+        var triggered = false
+        monitor.onSwitchTriggered = { _, _ in triggered = true }
+
+        monitor.handleFlagsChanged(flags: oneCmdFlags)
+        monitor.handleFlagsChanged(flags: [])
+
+        XCTAssertFalse(triggered)
+    }
+
+    func testDualCommand_BothPlusKeyDoesNotTrigger() {
+        monitor.triggerKey = .dualCommand
+        var triggered = false
+        monitor.onSwitchTriggered = { _, _ in triggered = true }
+
+        monitor.handleFlagsChanged(flags: bothCmdFlags)
+        monitor.handleKeyDown(VKey.c.rawValue, flags: bothCmdFlags)
+        monitor.handleFlagsChanged(flags: [])
+
+        XCTAssertFalse(triggered)
+    }
+
+    func testDualCommand_OptionDoesNotTrigger() {
+        monitor.triggerKey = .dualCommand
+        var triggered = false
+        monitor.onSwitchTriggered = { _, _ in triggered = true }
+
+        monitor.handleFlagsChanged(flags: .maskAlternate)
+        monitor.handleFlagsChanged(flags: [])
+
+        XCTAssertFalse(triggered)
+    }
+
+    func testDualCommand_ReturnsFalse_NoSuppression() {
+        monitor.triggerKey = .dualCommand
+        monitor.onSwitchTriggered = { _, _ in }
+
+        let suppress = monitor.handleFlagsChanged(flags: bothCmdFlags)
+        XCTAssertFalse(suppress)
     }
 
     // MARK: - Caps Lock

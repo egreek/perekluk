@@ -64,6 +64,7 @@ public enum TriggerKey: String, CaseIterable {
     case bothOptions = "bothOptions"
     case leftOption = "leftOption"
     case rightOption = "rightOption"
+    case dualCommand = "dualCommand"
     case capsLock = "capsLock"
 
     public var displayName: String {
@@ -71,6 +72,7 @@ public enum TriggerKey: String, CaseIterable {
         case .bothOptions:  return "Both Options ⌥"
         case .leftOption:   return "Left Option ⌥"
         case .rightOption:  return "Right Option ⌥"
+        case .dualCommand:  return "Dual Command ⌘+⌘"
         case .capsLock:     return "Caps Lock ⇪"
         }
     }
@@ -78,6 +80,8 @@ public enum TriggerKey: String, CaseIterable {
     // Device-level modifier masks (IOKit/IOLLEvent.h)
     static let deviceLAltMask: UInt64 = 0x00000020
     static let deviceRAltMask: UInt64 = 0x00000040
+    static let deviceLCmdMask: UInt64 = 0x00000008
+    static let deviceRCmdMask: UInt64 = 0x00000010
 }
 
 // MARK: - Settings

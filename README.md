@@ -52,6 +52,7 @@ Grant **Accessibility** permission on first launch:
 | Both Options ⌥ | Either Option key (default) |
 | Left Option ⌥ | Only left Option |
 | Right Option ⌥ | Only right Option |
+| Dual Command ⌘+⌘ | Both Command keys held at once |
 | Caps Lock ⇪ | Caps Lock acts as switcher, toggle suppressed |
 
 Setting persists across restarts.
